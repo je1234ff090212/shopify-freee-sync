@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shopifyの売上、freee会計へ。返品・返金まで、正しく。|売上同期アプリ(開発中)</title>
+<meta name="description" content="返金の売上戻し、海外販売の輸出免税、軽減税率の混在まで——申告で効いてくる「正しさ」を自動にする Shopify × freee会計 売上同期アプリ。先行リリース通知を受付中。">
+<meta property="og:title" content="Shopifyの売上、freee会計へ。返品・返金まで、正しく。">
+<meta property="og:description" content="返金・輸出免税・軽減税率まで正しい税区分で自動同期する Shopify アプリを開発中。先行リリース通知に登録すると早期割引をご案内します。">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Noto+Sans+JP:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ---- tokens: 帳簿の世界 ----
+   paper #FFFFFF / ink 藍墨 #1F2733 / rule 罫線 #D9DEE3
+   indigo 正 #1D4E89 / shu 誤・朱 #C0392B / muted #5C6670 */
+:root{
+  --paper:#FFFFFF; --ink:#1F2733; --rule:#D9DEE3;
+  --indigo:#1D4E89; --shu:#C0392B; --muted:#5C6670;
+  --bg-soft:#F6F8FA;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:'Noto Sans JP',sans-serif; font-size:16px; line-height:1.9;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:760px;margin:0 auto;padding:0 24px}
+a{color:var(--indigo)}
+.mono{font-family:'IBM Plex Mono',monospace;font-feature-settings:"tnum"}
+
+/* kicker bar */
+.kicker{
+  border-bottom:1px solid var(--rule);
+  font-size:12px;letter-spacing:.14em;color:var(--muted);
+  padding:14px 0;text-transform:uppercase;
+}
+.kicker .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* hero */
+.hero{padding:72px 0 56px}
+h1{
+  font-family:'Shippori Mincho B1',serif;font-weight:800;
+  font-size:clamp(30px,5.4vw,44px);line-height:1.5;letter-spacing:.01em;
+}
+h1 em{font-style:normal;color:var(--indigo)}
+.hero p.lead{margin-top:26px;color:var(--ink);max-width:38em}
+.lead b{font-weight:700}
+.cta-row{margin-top:34px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.btn{
+  display:inline-block;background:var(--indigo);color:#fff;text-decoration:none;
+  padding:15px 30px;font-weight:700;font-size:16px;border-radius:4px;
+  border:1px solid var(--indigo);
+}
+.btn:hover{background:#173e6e}
+.btn:focus-visible{outline:3px solid #9DB8D9;outline-offset:2px}
+.cta-note{font-size:13px;color:var(--muted)}
+
+/* signature: 仕訳ビフォー/アフター */
+.ledger{
+  margin:56px 0 0;border:1px solid var(--rule);border-radius:6px;overflow:hidden;
+}
+.ledger-h{
+  background:var(--bg-soft);border-bottom:1px solid var(--rule);
+  padding:10px 18px;font-size:12.5px;letter-spacing:.1em;color:var(--muted);
+}
+.lrow{
+  display:grid;grid-template-columns:64px 1fr auto;gap:8px 16px;align-items:baseline;
+  padding:13px 18px;border-bottom:1px solid var(--rule);font-size:14.5px;
+}
+.lrow:last-child{border-bottom:none}
+.lrow .d{color:var(--muted);font-size:13px}
+.lrow .amt{text-align:right;white-space:nowrap}
+.tag{
+  display:inline-block;font-size:12px;padding:1px 8px;border-radius:3px;
+  margin-left:10px;white-space:nowrap;vertical-align:1px;
+}
+.tag-ng{color:var(--shu);border:1px solid var(--shu)}
+.tag-ok{color:var(--indigo);border:1px solid var(--indigo)}
+.lrow.ng .body{color:var(--shu)}
+.lrow.ng .amt{color:var(--shu)}
+.lnote{font-size:12.5px;color:var(--muted);padding:10px 18px;background:var(--bg-soft);border-top:1px solid var(--rule)}
+
+/* sections */
+section{padding:64px 0;border-top:1px solid var(--rule)}
+h2{
+  font-family:'Shippori Mincho B1',serif;font-weight:800;
+  font-size:clamp(22px,3.6vw,28px);line-height:1.6;margin-bottom:36px;
+}
+h2 .sub{display:block;font-family:'Noto Sans JP',sans-serif;font-weight:500;font-size:13px;letter-spacing:.12em;color:var(--muted);margin-bottom:10px}
+
+/* pains */
+.pain{border-left:3px solid var(--shu);padding:4px 0 4px 20px;margin-bottom:30px}
+.pain h3{font-size:17.5px;font-weight:700;margin-bottom:8px}
+.pain p{font-size:15px;color:var(--ink)}
+.pain p .mono{font-size:14px}
+.pain-close{
+  font-family:'Shippori Mincho B1',serif;font-weight:600;font-size:18px;
+  margin-top:38px;padding-top:26px;border-top:1px dashed var(--rule);
+}
+
+/* features */
+.feat{display:grid;grid-template-columns:200px 1fr;gap:10px 28px;padding:22px 0;border-bottom:1px solid var(--rule);align-items:start}
+.feat:last-of-type{border-bottom:none}
+.feat dt{font-weight:700;font-size:15.5px;color:var(--indigo)}
+.feat dd{font-size:15px;color:var(--ink)}
+@media(max-width:620px){.feat{grid-template-columns:1fr;gap:4px}}
+
+/* audience */
+.aud li{list-style:none;padding-left:1.4em;text-indent:-1.4em;margin-bottom:10px;font-size:15.5px}
+.aud li::before{content:"☑";color:var(--indigo);margin-right:.55em}
+
+/* faq */
+.faq dt{font-weight:700;margin-top:24px;font-size:15.5px}
+.faq dt::before{content:"Q.";color:var(--indigo);margin-right:.5em;font-family:'IBM Plex Mono',monospace}
+.faq dd{margin-top:6px;font-size:15px;color:var(--ink)}
+.faq dd::before{content:"A.";color:var(--muted);margin-right:.5em;font-family:'IBM Plex Mono',monospace}
+
+/* form */
+#waitlist{background:var(--bg-soft)}
+#waitlist .formbox{background:#fff;border:1px solid var(--rule);border-radius:6px;padding:8px}
+#waitlist iframe{width:100%;border:none;min-height:430px}
+.form-fallback{font-size:13.5px;color:var(--muted);margin-top:14px}
+
+/* footer */
+footer{border-top:1px solid var(--rule);padding:44px 0 64px;font-size:12.5px;color:var(--muted);line-height:1.9}
+footer p{margin-bottom:10px}
+</style>
+</head>
+<body>
+
+<div class="kicker">
+  <div class="wrap">
+    <span>SHOPIFY × FREEE会計</span>
+    <span>売上同期アプリ|開発中・先行登録受付</span>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>Shopifyの売上、freee会計へ。<br><em>返品・返金まで、正しく。</em></h1>
+    <p class="lead">
+      注文を流し込むだけなら、どのアプリでもできます。<br>
+      このアプリが自動にするのは、<b>申告で効いてくる「正しさ」</b>——
+      返金の売上戻し、海外販売の輸出免税、軽減税率の混在まで。
+    </p>
+    <div class="cta-row">
+      <a class="btn" href="#waitlist">先行リリース通知を受け取る</a>
+      <span class="cta-note">無料・30秒|登録者には早期割引をご案内</span>
+    </div>
+
+    <!-- signature: before/after journal card -->
+    <div class="ledger mono" aria-label="帳簿の例">
+      <div class="ledger-h">ある月の帳簿 —— よくある同期 と このアプリ</div>
+      <div class="lrow ng">
+        <span class="d">6/10</span>
+        <span class="body">売上高(海外への注文)<span class="tag tag-ng">課税売上10%のまま</span></span>
+        <span class="amt">¥11,000</span>
+      </div>
+      <div class="lrow ng">
+        <span class="d">6/12</span>
+        <span class="body">返金済み —— 記帳されず、売上が残る<span class="tag tag-ng">沖銷なし</span></span>
+        <span class="amt">—</span>
+      </div>
+      <div class="lrow">
+        <span class="d">6/10</span>
+        <span class="body">売上高 SHOPIFY-1007<span class="tag tag-ok">輸出売上</span></span>
+        <span class="amt">¥11,000</span>
+      </div>
+      <div class="lrow">
+        <span class="d">6/12</span>
+        <span class="body">売上戻り高 SHOPIFY-1002<span class="tag tag-ok">課税売返10%</span></span>
+        <span class="amt">▲¥11,000</span>
+      </div>
+      <div class="lnote">上 2 行:ありがちな帳簿/下 2 行:このアプリが書く帳簿(開発中の仕様)</div>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2><span class="sub">PROBLEM</span>その売上データ、申告までもちますか。</h2>
+
+    <div class="pain">
+      <h3>返金したのに、売上が残ったまま。</h3>
+      <p>返金がエラーやスキップで同期されず、売上 <span class="mono">¥11,000</span> が立ちっぱなし。気づくのは消費税申告の直前——そこから手で巻き戻す作業が始まります。</p>
+    </div>
+
+    <div class="pain">
+      <h3>海外への販売が「課税売上10%」のまま。</h3>
+      <p>輸出免税のはずの注文が国内売上として記帳。<span class="mono">¥11,000</span> の注文なら約 <span class="mono">¥1,000</span>、納めなくていい消費税を納めることになります。</p>
+    </div>
+
+    <div class="pain">
+      <h3>この取引、どの注文?</h3>
+      <p>備考も取引先も空欄。月末の照合のたびに、Shopify の管理画面と freee会計を行ったり来たり。</p>
+    </div>
+
+    <p class="pain-close">怖いのは入力の手間ではなく、間違ったまま申告してしまうこと。<br>だからこのアプリは、「正しさ」から設計しました。</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="sub">FEATURES</span>開発中の機能(すべて標準)</h2>
+    <dl>
+      <div class="feat">
+        <dt>返金は「売上戻り高」で戻す</dt>
+        <dd>全額・一部返金とも自動登録。元の取引の税率(10%/軽減8%)を引き継いだ売上返還の税区分で処理します。</dd>
+      </div>
+      <div class="feat">
+        <dt>海外販売は「輸出売上」に分類</dt>
+        <dd>払いすぎを防ぎます。輸出証明書類の保存はストア様にて——必要な書類はアプリがご案内します。</dd>
+      </div>
+      <div class="feat">
+        <dt>全取引に注文番号</dt>
+        <dd>freee会計のどの取引からも「SHOPIFY-注文番号」で元の注文へ遡れます。追加料金なしの標準機能です。</dd>
+      </div>
+      <div class="feat">
+        <dt>軽減税率・混在・送料・割引</dt>
+        <dd>8%/10% が混ざった注文も、税率別に明細を分けて登録します。</dd>
+      </div>
+      <div class="feat">
+        <dt>二重計上しない設計</dt>
+        <dd>注文と freee の取引を 1 対 1 で管理。何度同期しても重複しません。</dd>
+      </div>
+      <div class="feat">
+        <dt>迷ったら、勝手に記帳しない</dt>
+        <dd>判定に迷う取引(ギフトカード・旧税率など)は推測で入れず、「要確認」リストでお知らせ。帳簿を汚さないことを最優先に設計しています。</dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="sub">FOR</span>こんなストア様のために。</h2>
+    <ul class="aud">
+      <li>日本国内で Shopify ストアを運営し、freee会計をお使いの事業者様</li>
+      <li>返品・返金が日常的に発生する物販ストア様</li>
+      <li>海外への販売(越境EC)がある、またはこれから始めるストア様</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="sub">FAQ</span>よくある質問</h2>
+    <dl class="faq">
+      <dt>料金はいくらですか?</dt>
+      <dd>月額制の有料アプリとして準備中です。価格はリリース時に発表します。先行登録いただいた方には早期割引をご案内します。</dd>
+      <dt>いつリリースされますか?</dt>
+      <dd>現在開発中です。時期が確定し次第、登録いただいた方から順にご案内します。</dd>
+      <dt>税務の相談もできますか?</dt>
+      <dd>本アプリは記帳作業を支援するツールであり、税務アドバイスは提供しません。最終的な税務判断は税理士等の専門家にご確認ください。</dd>
+    </dl>
+  </div>
+</section>
+
+<section id="waitlist">
+  <div class="wrap">
+    <h2><span class="sub">WAITLIST</span>先行リリース通知に登録する</h2>
+    <div class="formbox">
+      <iframe data-tally-src="https://tally.so/embed/1ARjJl?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1"
+              loading="lazy" width="100%" height="460" frameborder="0" marginheight="0" marginwidth="0"
+              title="先行リリース通知 登録フォーム"></iframe>
+      <script>var d=document,w="https://tally.so/widgets/embed.js",v=function(){"undefined"!=typeof Tally?Tally.loadEmbeds():d.querySelectorAll("iframe[data-tally-src]:not([src])").forEach(function(e){e.src=e.dataset.tallySrc})};if("undefined"!=typeof Tally)v();else if(d.querySelector('script[src="'+w+'"]')==null){var s=d.createElement("script");s.src=w;s.onload=v;s.onerror=v;d.body.appendChild(s);}</script>
+    </div>
+    <p class="form-fallback">フォームが表示されない場合は <a href="https://tally.so/r/1ARjJl">こちらから登録</a> できます。</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>本アプリは記帳作業を支援するツールであり、税務アドバイスを提供するものではありません。記載の機能・仕様は開発中のものであり、変更される場合があります。</p>
+    <p>freee は freee株式会社の登録商標です。Shopify は Shopify Inc. の商標です。本サイトは各社とは関係のない開発者によるものです。</p>
+    <p>お問い合わせ:a_info@antiquarian-jp.com</p>
+  </div>
+</footer>
+
+</body>
+</html>
